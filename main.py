@@ -18,7 +18,13 @@ from services.perpustakaan import (
     tambah_buku,
 )
 from services.rentang_tahun import filter_rentang_tahun
-from services.riwayat import riwayat_transaksi, tampilkan_riwayat_transaksi
+from services.riwayat import (
+    menu_riwayat_buku,
+    menu_riwayat_terbaru,
+    riwayat_transaksi,
+    tampilkan_riwayat,
+    tampilkan_riwayat_transaksi,
+)
 from services.statistik import tampilkan_statistik_genre
 from services.status import update_status_buku
 from services.storage import inisialisasi_data
@@ -47,6 +53,9 @@ def tampilkan_menu():
     print("14. Ekspor Data Buku (CSV / JSON)")
     print("15. Riwayat Peminjaman & Pengembalian Buku")
     print("16. Muat Data Contoh (opsional)")
+    print("17. Tampilkan Semua Riwayat (R2)")
+    print("18. Riwayat per Buku (R3)")
+    print("19. Riwayat N Terbaru (R4)")
     print("0. Keluar")
     print("----------------------------------------")
 
@@ -69,6 +78,9 @@ MENU_FITUR = {
     "14": ekspor_data_buku,
     "15": tampilkan_riwayat_transaksi,
     "16": muat_data_contoh,
+    "17": tampilkan_riwayat,
+    "18": menu_riwayat_buku,
+    "19": menu_riwayat_terbaru,
 }
 
 
@@ -80,7 +92,7 @@ def main():
     try:
         while True:
             tampilkan_menu()
-            pilihan = input("Pilih menu (0-16): ").strip()
+            pilihan = input("Pilih menu (0-19): ").strip()
 
             if pilihan == "0":
                 print("Terima kasih. Program selesai.")
@@ -88,7 +100,7 @@ def main():
 
             fitur = MENU_FITUR.get(pilihan)
             if fitur is None:
-                print("Pilihan tidak valid. Masukkan angka 0 sampai 16.")
+                print("Pilihan tidak valid. Masukkan angka 0 sampai 19.")
                 continue
 
             try:

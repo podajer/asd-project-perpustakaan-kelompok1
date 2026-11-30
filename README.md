@@ -37,7 +37,7 @@ Project semester Algoritma dan Struktur Data, Program Studi Sistem Informasi FTI
 12. **Hapus Semua Buku per Genre**: Menghapus seluruh buku dengan genre terpilih sekaligus.
 13. **Urutkan Koleksi (Sorting)**: Mengurutkan buku berdasarkan judul, tahun terbit, atau pengarang secara menaik (*ascending*) atau menurun (*descending*).
 14. **Ekspor Data (CSV / JSON)**: Mengekspor koleksi buku ke file `.csv` atau `.json` untuk kebutuhan backup dan integrasi.
-15. **Riwayat Peminjaman & Pengembalian**: Menelusuri seluruh riwayat aktivitas transaksi buku dan nama peminjam.
+15. **Riwayat Peminjaman & Pengembalian**: Menelusuri seluruh riwayat aktivitas transaksi buku yang disimpan dalam **Doubly Linked List** (fitur R1–R4 Addendum 2).
 16. **Database Persistensi Lokal**: Otomatis menyimpan dan memuat data buku & riwayat dari folder `data/` sehingga data tidak hilang saat program ditutup.
 17. **Muat Data Contoh**: Menyediakan sample data dummy untuk demonstrasi aplikasi.
 
@@ -92,7 +92,7 @@ Pastikan Python 3.x telah terinstal di komputer Anda.
    ```bash
    python main.py
    ```
-2. **Jalankan seluruh Unit Tests (57 tests):**
+2. **Jalankan seluruh Unit Tests (71 tests):**
    ```bash
    python -m unittest discover tests
    ```
@@ -113,3 +113,33 @@ Proyek ini mengadopsi standar **Git Flow** kolaboratif:
   - `feat/riwayat-dan-ringkasan` : Log riwayat transaksi buku
   - `feat/database-persistensi-lokal` : Penyimpanan otomatis file database lokal
   - `feat/dokumentasi-dan-perapihan` : Perapihan dokumentasi dan struktur repo
+  - `feat/undo` : Fitur Undo (Stack) — Addendum 3
+
+---
+
+## 7. Addendum 2 — Riwayat Peminjaman dengan Linked List (Tahap 2)
+
+Riwayat transaksi disimpan dalam **Doubly Linked List** buatan sendiri (`services/riwayat.py`): class `Node` (punya `prev` dan `next`) dan class `LinkedListRiwayat` (punya `head` dan `tail`). Setiap node menyimpan satu `dict` riwayat dengan 7 atribut wajib: `no_urut`, `aksi`, `kode_buku`, `judul`, `nilai_lama`, `nilai_baru`, `waktu`. Data riwayat tidak disimpan di `list`/`deque`/`dict` bawaan Python; hanya rantai linked list milik sendiri.
+
+### Fitur yang Sudah Ada (R1–R4)
+- **R1 · Catat Riwayat Otomatis**: F1 (Tambah), F4 (Pinjam/Kembali), dan F6 (Hapus) otomatis mencatat satu node baru lewat satu fungsi `catat_riwayat()`. Pencatatan hanya terjadi bila aksi berhasil dan (untuk Hapus) setelah konfirmasi `y`.
+- **R2 · Tampilkan Seluruh Riwayat** (menu 17): tabel riwayat dari terlama ke terbaru hasil traversal `head → tail`, plus ringkasan jumlah catatan per aksi.
+- **R3 · Tampilkan Riwayat per Buku** (menu 18): menampilkan jejak satu buku berdasarkan `kode_buku` (exact match). Buku yang sudah dihapus dari koleksi tetap bisa dicari riwayatnya.
+- **R4 · Riwayat N Terbaru** (menu 19): menampilkan N catatan terbaru (baru → lama) dengan menelusuri dari `tail` lewat `prev`. N divalidasi harus bilangan bulat > 0; jika N > jumlah catatan, semua catatan ditampilkan.
+
+### Kompleksitas Operasi
+| Operasi | Struktur | Big-O |
+|---|---|---|
+| Catat riwayat (R1) | Doubly + `tail` | O(1) |
+| Tampilkan semua (R2) | traversal `head → tail` | O(n) |
+| Filter per buku (R3) | traversal penuh | O(n) |
+| N terbaru (R4) | traversal `tail → prev` | O(N) |
+
+### Pembagian Tugas Tahap 2
+| Anggota | GitHub | Tugas |
+|---|---|---|
+| M Affan Arriza Zamzami | `podajer` | Hook F1 (`tambah_buku` → `catat_riwayat`), integrasi & merge ke develop/main |
+| Kinantara Ridho A. | `arsyllxd` | Dokumentasi: fitur R1–R4 dan pembagian tugas di README |
+| Yehudha Muman | `yehudhamuman-hub` | `services/riwayat.py`: Node + Doubly Linked List, R2/R3/R4, unit test |
+| Figo Alvaro | `fgal-max` | Hook F4 (`status.py` → `catat_riwayat` untuk PINJAM/KEMBALI) |
+| Apriliano Steniluciano Nabat | `aprilianonabat-bit` | Hook F6 (`hapus.py` → `catat_riwayat` untuk HAPUS) |

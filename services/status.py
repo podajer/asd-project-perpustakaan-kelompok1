@@ -6,7 +6,7 @@ Terintegrasi dengan pencatatan riwayat transaksi dan penyimpanan storage lokal.
 
 from models.buku import STATUS_DIPINJAM, STATUS_TERSEDIA
 from services.perpustakaan import ambil_buku, konfirmasi_ya_tidak, koleksi_buku
-from services.riwayat import catat_transaksi
+from services.riwayat import catat_riwayat
 from services.storage import sinkronkan_koleksi
 
 
@@ -21,7 +21,14 @@ def ubah_status(buku, peminjam="Umum"):
     buku["status"] = status_baru
 
     aksi = "PINJAM" if status_baru == STATUS_DIPINJAM else "KEMBALI"
-    catat_transaksi(buku["kode_buku"], buku["judul"], aksi, peminjam=peminjam)
+    catat_riwayat(
+        aksi,
+        buku["kode_buku"],
+        buku["judul"],
+        status_lama,
+        status_baru,
+        peminjam=peminjam,
+    )
     sinkronkan_koleksi(koleksi_buku)
 
     return status_lama, status_baru
