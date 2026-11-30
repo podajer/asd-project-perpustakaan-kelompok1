@@ -15,6 +15,8 @@ from exceptions.custom_exceptions import (
     KodeDuplikatError,
 )
 from models.buku import STATUS_DIPINJAM, STATUS_TERSEDIA, buat_buku
+from services.riwayat import catat_riwayat
+from services.storage import sinkronkan_koleksi
 
 # Penting: list ini hanya boleh diubah isinya (append / remove), jangan
 # di-assign ulang (koleksi_buku = ...), karena modul lain mengimpor list yang sama.
@@ -80,6 +82,15 @@ def tambah_buku_baru(kode, judul, pengarang, genre, teks_tahun):
 
     buku_baru = buat_buku(kode, judul, pengarang, genre, teks_tahun)
     koleksi_buku.append(buku_baru)
+    sinkronkan_koleksi(koleksi_buku)
+    # Hook F1 (R1): catat aksi TAMBAH ke riwayat linked list.
+    catat_riwayat(
+        "TAMBAH",
+        buku_baru["kode_buku"],
+        buku_baru["judul"],
+        "-",
+        "{}; {}".format(buku_baru["genre"], buku_baru["tahun_terbit"]),
+    )
     return buku_baru
 
 
@@ -103,7 +114,7 @@ def tambah_buku():
 # ---------------------------------------------------------------------------
 # Data contoh (opsional, untuk demo dan screenshot laporan)
 # ---------------------------------------------------------------------------
-def muat_data_contoh():
+def muat_data_contoh(pesan=True):
     """Menambahkan beberapa buku contoh. Kode yang sudah ada dilewati."""
     contoh = [
         ("BK001", "Algoritma dan Pemrograman", "Rinaldi Munir", "Teknologi", "2020", STATUS_TERSEDIA),
@@ -122,4 +133,7 @@ def muat_data_contoh():
         buku["status"] = status
         koleksi_buku.append(buku)
         ditambahkan += 1
-    print("{} buku contoh ditambahkan ke koleksi.".format(ditambahkan))
+
+    sinkronkan_koleksi(koleksi_buku)
+    if pesan:
+        print("{} buku contoh ditambahkan ke koleksi.".format(ditambahkan))
