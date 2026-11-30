@@ -305,3 +305,16 @@ def bersihkan_riwayat():
 def tampilkan_riwayat_transaksi():
     """Alias lama untuk menu 15: tampilkan seluruh riwayat."""
     tampilkan_riwayat()
+
+
+# ---------------------------------------------------------------------------
+# Wrapper menu CLI (dipanggil dari main.py, menu 17/18/19)
+# ---------------------------------------------------------------------------
+def menu_riwayat_buku():
+    """Menu R3: minta kode buku lalu tampilkan riwayatnya."""
+    tampilkan_riwayat_buku(input("Masukkan kode buku: "))
+
+
+def menu_riwayat_terbaru():
+    """Menu R4: minta N lalu tampilkan N riwayat terbaru."""
+    tampilkan_riwayat_terbaru(input("Jumlah riwayat terbaru (N): "))
