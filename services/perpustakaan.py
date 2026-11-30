@@ -15,6 +15,7 @@ from exceptions.custom_exceptions import (
     KodeDuplikatError,
 )
 from models.buku import STATUS_DIPINJAM, STATUS_TERSEDIA, buat_buku
+from services.riwayat import catat_riwayat
 from services.storage import sinkronkan_koleksi
 
 # Penting: list ini hanya boleh diubah isinya (append / remove), jangan
@@ -82,6 +83,14 @@ def tambah_buku_baru(kode, judul, pengarang, genre, teks_tahun):
     buku_baru = buat_buku(kode, judul, pengarang, genre, teks_tahun)
     koleksi_buku.append(buku_baru)
     sinkronkan_koleksi(koleksi_buku)
+    # Hook F1 (R1): catat aksi TAMBAH ke riwayat linked list.
+    catat_riwayat(
+        "TAMBAH",
+        buku_baru["kode_buku"],
+        buku_baru["judul"],
+        "-",
+        "{}; {}".format(buku_baru["genre"], buku_baru["tahun_terbit"]),
+    )
     return buku_baru
 
 
