@@ -21,8 +21,8 @@ from exceptions.custom_exceptions import (
     PerpustakaanError,
 )
 
-# Aksi yang boleh dicatat pada Tahap 2 (UNDO ditambahkan di Tahap 3).
-AKSI_VALID = ("TAMBAH", "PINJAM", "KEMBALI", "HAPUS")
+# Aksi yang boleh dicatat (UNDO menyusul di Tahap 3 / Addendum 3).
+AKSI_VALID = ("TAMBAH", "PINJAM", "KEMBALI", "HAPUS", "UNDO")
 
 
 # ---------------------------------------------------------------------------
@@ -124,16 +124,26 @@ def _normalisasi(item, no_urut):
         "nilai_lama": item.get("nilai_lama", "-"),
         "nilai_baru": item.get("nilai_baru", "-"),
         "waktu": item.get("waktu", "-"),
+        "aksi_dibatalkan": item.get("aksi_dibatalkan", "-"),
     }
 
 
 # ---------------------------------------------------------------------------
 # R1: Catat riwayat otomatis (satu fungsi, dipanggil dari fitur Tahap 1)
 # ---------------------------------------------------------------------------
-def catat_riwayat(aksi, kode_buku, judul, nilai_lama="-", nilai_baru="-", peminjam=None):
+def catat_riwayat(
+    aksi,
+    kode_buku,
+    judul,
+    nilai_lama="-",
+    nilai_baru="-",
+    peminjam=None,
+    aksi_dibatalkan="-",
+):
     """
     Mencatat satu catatan riwayat sebagai node baru di akhir linked list.
-    Dipanggil otomatis oleh F1 (TAMBAH), F4 (PINJAM/KEMBALI), dan F6 (HAPUS).
+    Dipanggil otomatis oleh F1 (TAMBAH), F4 (PINJAM/KEMBALI), F6 (HAPUS),
+    dan oleh Undo (UNDO, dengan aksi_dibatalkan).
     Atribut tambahan 'peminjam' (opsional) disimpan untuk kompatibilitas Tahap 1.
     """
     aksi = str(aksi).upper()
@@ -148,6 +158,7 @@ def catat_riwayat(aksi, kode_buku, judul, nilai_lama="-", nilai_baru="-", peminj
         "nilai_lama": nilai_lama if nilai_lama else "-",
         "nilai_baru": nilai_baru if nilai_baru else "-",
         "waktu": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "aksi_dibatalkan": aksi_dibatalkan if aksi_dibatalkan else "-",
     }
     if peminjam is not None:
         catatan["peminjam"] = peminjam
@@ -167,13 +178,22 @@ def catat_riwayat(aksi, kode_buku, judul, nilai_lama="-", nilai_baru="-", peminj
 # ---------------------------------------------------------------------------
 # Helper tampilan tabel (dipakai R2, R3, R4)
 # ---------------------------------------------------------------------------
+def _label_aksi(catatan):
+    """Label kolom Aksi: catatan UNDO ditampilkan sebagai "UNDO (PINJAM)"."""
+    aksi = catatan["aksi"]
+    dibatalkan = catatan.get("aksi_dibatalkan", "-")
+    if aksi == "UNDO" and dibatalkan and dibatalkan != "-":
+        return "UNDO ({})".format(dibatalkan)
+    return aksi
+
+
 def _cetak_tabel(daftar_catatan):
     kolom = ["No", "Waktu", "Aksi", "Kode", "Judul Buku", "Nilai Lama", "Nilai Baru"]
     baris = [
         [
             str(c["no_urut"]),
             str(c["waktu"]),
-            str(c["aksi"]),
+            _label_aksi(c),
             str(c["kode_buku"]),
             str(c["judul"]),
             str(c["nilai_lama"]),
@@ -207,8 +227,13 @@ def _ringkasan_aksi():
             hitung[c["aksi"]] += 1
     total = sum(hitung.values())
     print(
-        "Ringkasan: TAMBAH {} | PINJAM {} | KEMBALI {} | HAPUS {} | Total {}".format(
-            hitung["TAMBAH"], hitung["PINJAM"], hitung["KEMBALI"], hitung["HAPUS"], total
+        "Ringkasan: TAMBAH {} | PINJAM {} | KEMBALI {} | HAPUS {} | UNDO {} | Total {}".format(
+            hitung["TAMBAH"],
+            hitung["PINJAM"],
+            hitung["KEMBALI"],
+            hitung["HAPUS"],
+            hitung["UNDO"],
+            total,
         )
     )
 
