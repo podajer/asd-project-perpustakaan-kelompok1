@@ -89,8 +89,9 @@ class TestCatatRiwayatR1(unittest.TestCase):
         self.assertEqual(nomor, [1, 2, 3])
 
     def test_aksi_tidak_dikenal_ditolak(self):
+        # UNDO kini sah (Tahap 3), jadi aksi yang benar-benar asing yang diuji.
         with self.assertRaises(InputTidakValidError):
-            catat_riwayat("UNDO", "BK001", "A", "-", "-")
+            catat_riwayat("HAPUS_SEMUA", "BK001", "A", "-", "-")
 
     def test_kompatibilitas_catat_transaksi(self):
         log = catat_transaksi("BK001", "Struktur Data", "PINJAM", "Budi")
@@ -145,7 +146,9 @@ class TestTampilkanR2R3R4(unittest.TestCase):
     def test_r2_tampil_semua_dan_ringkasan(self):
         out = self._tangkap(tampilkan_riwayat)
         self.assertIn("RIWAYAT PERPUSTAKAAN", out)
-        self.assertIn("Ringkasan: TAMBAH 1 | PINJAM 2 | KEMBALI 1 | HAPUS 0 | Total 4", out)
+        self.assertIn(
+            "Ringkasan: TAMBAH 1 | PINJAM 2 | KEMBALI 1 | HAPUS 0 | UNDO 0 | Total 4", out
+        )
 
     def test_r2_kosong(self):
         bersihkan_riwayat()
