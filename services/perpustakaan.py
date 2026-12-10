@@ -70,11 +70,10 @@ def konfirmasi_ya_tidak(pertanyaan):
 # ---------------------------------------------------------------------------
 # Fitur 1: Tambah Buku Baru
 # ---------------------------------------------------------------------------
-def tambah_buku_baru(kode, judul, pengarang, genre, teks_tahun):
+def tambah_buku_inti(kode, judul, pengarang, genre, teks_tahun):
     """
-    Logika Fitur 1: memvalidasi data lalu menambahkan buku ke koleksi.
-    Validasi: semua field tidak kosong, kode tidak duplikat, tahun valid.
-    Mengembalikan dict buku yang ditambahkan; melempar exception jika tidak valid.
+    Fungsi inti Fitur 1: validasi + menambahkan buku ke koleksi.
+    Tidak mencatat riwayat maupun stack undo, sehingga aman dipakai Undo.
     """
     kode_bersih = kode.strip()
     if kode_bersih and kode_sudah_ada(kode_bersih):
@@ -83,13 +82,41 @@ def tambah_buku_baru(kode, judul, pengarang, genre, teks_tahun):
     buku_baru = buat_buku(kode, judul, pengarang, genre, teks_tahun)
     koleksi_buku.append(buku_baru)
     sinkronkan_koleksi(koleksi_buku)
+    return buku_baru
+
+
+def sisipkan_buku(buku, posisi):
+    """Menyisipkan buku kembali pada indeks tertentu (dipakai Undo HAPUS)."""
+    posisi = max(0, min(int(posisi), len(koleksi_buku)))
+    koleksi_buku.insert(posisi, buku)
+    sinkronkan_koleksi(koleksi_buku)
+
+
+def tambah_buku_baru(kode, judul, pengarang, genre, teks_tahun):
+    """
+    Logika Fitur 1: memanggil fungsi inti, lalu mencatat riwayat dan undo.
+    Validasi: semua field tidak kosong, kode tidak duplikat, tahun valid.
+    Mengembalikan dict buku yang ditambahkan; melempar exception jika tidak valid.
+    """
+    buku_baru = tambah_buku_inti(kode, judul, pengarang, genre, teks_tahun)
+    ringkasan = "{}; {}".format(buku_baru["genre"], buku_baru["tahun_terbit"])
     # Hook F1 (R1): catat aksi TAMBAH ke riwayat linked list.
     catat_riwayat(
         "TAMBAH",
         buku_baru["kode_buku"],
         buku_baru["judul"],
         "-",
-        "{}; {}".format(buku_baru["genre"], buku_baru["tahun_terbit"]),
+        ringkasan,
+    )
+    # Hook F1 (U2): rekam aksi TAMBAH ke stack undo, tepat di samping R1.
+    from services.undo import rekam_undo
+
+    rekam_undo(
+        "TAMBAH",
+        buku_baru["kode_buku"],
+        "-",
+        judul=buku_baru["judul"],
+        ringkasan=ringkasan,
     )
     return buku_baru
 
