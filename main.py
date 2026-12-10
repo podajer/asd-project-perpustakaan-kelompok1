@@ -29,6 +29,7 @@ from services.statistik import tampilkan_statistik_genre
 from services.status import update_status_buku
 from services.storage import inisialisasi_data
 from services.tampil import filter_genre, tampilkan_semua_buku
+from services.undo import menu_lihat_aksi_terakhir, menu_undo
 from services.urutkan import urutkan_buku
 
 
@@ -56,6 +57,8 @@ def tampilkan_menu():
     print("17. Tampilkan Semua Riwayat (R2)")
     print("18. Riwayat per Buku (R3)")
     print("19. Riwayat N Terbaru (R4)")
+    print("20. Undo Aksi Terakhir (U3)")
+    print("21. Lihat Aksi Terakhir (U5)")
     print("0. Keluar")
     print("----------------------------------------")
 
@@ -81,6 +84,8 @@ MENU_FITUR = {
     "17": tampilkan_riwayat,
     "18": menu_riwayat_buku,
     "19": menu_riwayat_terbaru,
+    "20": menu_undo,
+    "21": menu_lihat_aksi_terakhir,
 }
 
 
@@ -92,7 +97,7 @@ def main():
     try:
         while True:
             tampilkan_menu()
-            pilihan = input("Pilih menu (0-19): ").strip()
+            pilihan = input("Pilih menu (0-21): ").strip()
 
             if pilihan == "0":
                 print("Terima kasih. Program selesai.")
@@ -100,7 +105,7 @@ def main():
 
             fitur = MENU_FITUR.get(pilihan)
             if fitur is None:
-                print("Pilihan tidak valid. Masukkan angka 0 sampai 19.")
+                print("Pilihan tidak valid. Masukkan angka 0 sampai 21.")
                 continue
 
             try:
