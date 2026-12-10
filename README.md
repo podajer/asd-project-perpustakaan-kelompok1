@@ -40,6 +40,8 @@ Project semester Algoritma dan Struktur Data, Program Studi Sistem Informasi FTI
 15. **Riwayat Peminjaman & Pengembalian**: Menelusuri seluruh riwayat aktivitas transaksi buku yang disimpan dalam **Doubly Linked List** (fitur R1–R4 Addendum 2).
 16. **Database Persistensi Lokal**: Otomatis menyimpan dan memuat data buku & riwayat dari folder `data/` sehingga data tidak hilang saat program ditutup.
 17. **Muat Data Contoh**: Menyediakan sample data dummy untuk demonstrasi aplikasi.
+18. **Undo Aksi Terakhir** (menu 20): Membatalkan aksi terakhir yang mengubah data (tambah, pinjam, kembali, hapus) memakai **Stack** LIFO (fitur U3 Addendum 3).
+19. **Lihat Aksi Terakhir** (menu 21): Menampilkan jumlah aksi yang bisa dibatalkan dan aksi teratas tanpa membatalkannya (fitur U5 Addendum 3).
 
 ---
 
@@ -143,3 +145,40 @@ Riwayat transaksi disimpan dalam **Doubly Linked List** buatan sendiri (`service
 | Yehudha Muman | `yehudhamuman-hub` | `services/riwayat.py`: Node + Doubly Linked List, R2/R3/R4, unit test |
 | Figo Alvaro | `fgal-max` | Hook F4 (`status.py` → `catat_riwayat` untuk PINJAM/KEMBALI) |
 | Apriliano Steniluciano Nabat | `aprilianonabat-bit` | Hook F6 (`hapus.py` → `catat_riwayat` untuk HAPUS) |
+
+---
+
+## 8. Addendum 3 — Undo dengan Stack (Tahap 3)
+
+Setiap aksi yang berhasil mengubah data direkam sebagai satu `dict` di dalam **Stack** buatan sendiri (`services/undo.py`), sehingga aksi paling baru bisa dibatalkan lebih dulu (LIFO). Stack undo terpisah dari riwayat: riwayat adalah catatan permanen berbentuk Doubly Linked List, sedangkan stack undo menyusut setiap kali dipakai.
+
+### Fitur yang Sudah Ada (U1–U5)
+- **U1 · Modul Stack Undo**: class `Stack` di `services/undo.py` dengan lima operasi `push`, `pop`, `peek`, `is_empty`, `size`. `pop()` dan `peek()` pada stack kosong mengembalikan `None`, tidak crash.
+- **U2 · Rekam Aksi Otomatis**: F1 (Tambah), F4 (Pinjam/Kembali), dan F6 (Hapus) otomatis memanggil satu fungsi `rekam_undo()` tepat di samping `catat_riwayat()`. Hanya aksi berhasil yang direkam; hapus direkam setelah konfirmasi `y`. `data_pulih` berisi `"-"` (TAMBAH), status lama (PINJAM/KEMBALI), atau salinan `dict` buku beserta `posisi` (HAPUS).
+- **U3 · Undo Aksi Terakhir** (menu 20): membatalkan satu aksi teratas. TAMBAH menghapus buku, PINJAM/KEMBALI mengembalikan status lama, HAPUS menyisipkan kembali buku pada posisi semula. Undo memakai fungsi inti (`tambah_buku_inti`, `set_status_buku`, `hapus_buku_inti`) sehingga tidak memanggil F1/F4/F6 dan tidak menambah entri baru ke stack.
+- **U4 · Catat Undo ke Riwayat**: setiap Undo berhasil menambah catatan `UNDO` dengan atribut `aksi_dibatalkan`. Riwayat menampilkan `UNDO (PINJAM)` dan ringkasan R2 ikut menghitung UNDO; R3 dan R4 tetap berjalan.
+- **U5 · Lihat Aksi Terakhir** (menu 21): menampilkan jumlah aksi yang bisa dibatalkan dan aksi teratas memakai `peek()`; ukuran stack tidak berubah.
+
+### Kompleksitas Operasi
+| Operasi | Struktur | Big-O |
+|---|---|---|
+| `push` | list di ujung atas | O(1) |
+| `pop` | list di ujung atas | O(1) |
+| `peek` | list di ujung atas | O(1) |
+| Undo | ambil satu entri + ubah data | O(1) |
+
+### Pembagian Tugas Tahap 3
+| Anggota | GitHub | Tugas |
+|---|---|---|
+| M Affan Arriza Zamzami | `podajer` | Hook F1: `tambah_buku_inti` + `rekam_undo` TAMBAH, integrasi & merge ke develop/main |
+| Kinantara Ridho A. | `arsyllxd` | Dokumentasi: fitur U1–U5, kompleksitas, dan pembagian tugas Tahap 3 |
+| Yehudha Muman | `yehudhamuman-hub` | `services/undo.py` (class Stack, `rekam_undo`, `undo_terakhir`), aksi UNDO di `riwayat.py`, menu 20/21, unit test |
+| Figo Alvaro | `fgal-max` | Hook F4: `set_status_buku` + `rekam_undo` PINJAM/KEMBALI |
+| Apriliano Steniluciano Nabat | `aprilianonabat-bit` | Hook F6: `hapus_buku_inti` + `rekam_undo` HAPUS beserta `posisi` |
+
+### Catatan untuk Laporan Akhir
+1. **Struktur dan alasan**: Undo memakai Stack karena pembatalan selalu mengambil aksi paling baru (LIFO). Tiap entri menyimpan `aksi`, `kode_buku`, `data_pulih` (status lama untuk PINJAM/KEMBALI, salinan dict buku untuk HAPUS, `"-"` untuk TAMBAH), dan `posisi` untuk HAPUS. Status lama disimpan sebagai teks karena `dict` buku ikut berubah setelah aksi.
+2. **Alternatif yang tidak dipilih**: Queue tidak cocok karena membatalkan aksi terlama lebih dulu, bukan terbaru. Riwayat Linked List tidak dipakai sebagai stack karena bersifat permanen dan harus tetap utuh setelah Undo.
+3. **Kompleksitas**: `push`, `pop`, `peek`, dan Undo semuanya O(1) karena hanya menyentuh satu ujung stack, berapa pun jumlah aksinya.
+4. **Kendala dan solusi**: Undo tidak boleh memanggil F1/F4/F6 karena fitur itu merekam riwayat dan stack sehingga Undo bisa berulang tanpa henti. Solusinya memisahkan fungsi inti yang hanya mengubah data dari fungsi fitur yang mencatat.
+5. **Bukti**: riwayat commit `feat/undo` dan commit hook F1/F4/F6, ditambah hasil unit test `tests/test_undo.py` (lima uji wajib a–e).
