@@ -10,15 +10,25 @@ from services.riwayat import catat_riwayat
 from services.storage import sinkronkan_koleksi
 
 
+def set_status_buku(buku, status_baru):
+    """
+    Fungsi inti Fitur 4: menulis status buku dan menyimpannya.
+    Tidak mencatat riwayat maupun stack undo, sehingga aman dipakai Undo.
+    """
+    buku["status"] = status_baru
+    sinkronkan_koleksi(koleksi_buku)
+    return status_baru
+
+
 def ubah_status(buku, peminjam="Umum"):
     """
     Logika Fitur 4: membalik status buku (Tersedia <-> Dipinjam).
-    Mencatat aksi ke riwayat transaksi.
+    Mencatat aksi ke riwayat transaksi dan merekamnya ke stack undo.
     Mengembalikan tuple (status_lama, status_baru).
     """
     status_lama = buku["status"]
     status_baru = STATUS_DIPINJAM if status_lama == STATUS_TERSEDIA else STATUS_TERSEDIA
-    buku["status"] = status_baru
+    set_status_buku(buku, status_baru)
 
     aksi = "PINJAM" if status_baru == STATUS_DIPINJAM else "KEMBALI"
     catat_riwayat(
@@ -29,7 +39,10 @@ def ubah_status(buku, peminjam="Umum"):
         status_baru,
         peminjam=peminjam,
     )
-    sinkronkan_koleksi(koleksi_buku)
+    # Hook F4 (U2): status lama disimpan sebagai teks, bukan dict buku.
+    from services.undo import rekam_undo
+
+    rekam_undo(aksi, buku["kode_buku"], status_lama, judul=buku["judul"])
 
     return status_lama, status_baru
 
