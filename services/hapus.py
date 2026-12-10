@@ -22,17 +22,40 @@ def ambil_buku_untuk_dihapus(kode):
     return buku
 
 
-def hapus_dari_koleksi(buku):
-    """Logika Fitur 6 (tahap penghapusan): membuang buku dari koleksi."""
+def hapus_buku_inti(buku):
+    """
+    Fungsi inti Fitur 6: membuang buku dari koleksi.
+    Tidak mencatat riwayat maupun stack undo, sehingga aman dipakai Undo TAMBAH.
+    """
     koleksi_buku.remove(buku)
     sinkronkan_koleksi(koleksi_buku)
+
+
+def hapus_dari_koleksi(buku):
+    """Logika Fitur 6 (tahap penghapusan): catat posisi, hapus, lalu rekam."""
+    posisi = koleksi_buku.index(buku)
+    ringkasan = "{}; {}".format(buku.get("genre", "-"), buku.get("tahun_terbit", "-"))
+    data_pulih = buku.copy()
+
+    hapus_buku_inti(buku)
     # Hook F6 (R1): catat aksi HAPUS setelah buku benar-benar dihapus.
     catat_riwayat(
         "HAPUS",
         buku["kode_buku"],
         buku["judul"],
-        "{}; {}".format(buku.get("genre", "-"), buku.get("tahun_terbit", "-")),
+        ringkasan,
         "-",
+    )
+    # Hook F6 (U2): posisi dan salinan dict buku dicatat SEBELUM dihapus.
+    from services.undo import rekam_undo
+
+    rekam_undo(
+        "HAPUS",
+        buku["kode_buku"],
+        data_pulih,
+        posisi=posisi,
+        judul=buku["judul"],
+        ringkasan=ringkasan,
     )
 
 
