@@ -30,6 +30,7 @@ from services.status import update_status_buku
 from services.storage import inisialisasi_data
 from services.tampil import filter_genre, tampilkan_semua_buku
 from services.undo import menu_lihat_aksi_terakhir, menu_undo
+from services.antrean import layani_pemesan, lihat_antrean_pemesanan, pesan_buku
 from services.urutkan import urutkan_buku
 
 
@@ -59,6 +60,12 @@ def tampilkan_menu():
     print("19. Riwayat N Terbaru (R4)")
     print("20. Undo Aksi Terakhir (U3)")
     print("21. Lihat Aksi Terakhir (U5)")
+    print("22. Pesan Buku (Q3)")
+    print("23. Layani Pemesan (Q4)")
+    print("24. Lihat Antrean Pemesanan (Q6)")
+    print("22. Pesan Buku (Q3)")
+    print("23. Layani Pemesan (Q4)")
+    print("24. Lihat Antrean Pemesanan (Q6)")
     print("0. Keluar")
     print("----------------------------------------")
 
@@ -86,6 +93,9 @@ MENU_FITUR = {
     "19": menu_riwayat_terbaru,
     "20": menu_undo,
     "21": menu_lihat_aksi_terakhir,
+    "22": pesan_buku,
+    "23": layani_pemesan,
+    "24": lihat_antrean_pemesanan,
 }
 
 
@@ -97,7 +107,7 @@ def main():
     try:
         while True:
             tampilkan_menu()
-            pilihan = input("Pilih menu (0-21): ").strip()
+            pilihan = input("Pilih menu (0-24): ").strip()
 
             if pilihan == "0":
                 print("Terima kasih. Program selesai.")
