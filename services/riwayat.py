@@ -21,8 +21,8 @@ from exceptions.custom_exceptions import (
     PerpustakaanError,
 )
 
-# Aksi yang boleh dicatat (UNDO menyusul di Tahap 3 / Addendum 3).
-AKSI_VALID = ("TAMBAH", "PINJAM", "KEMBALI", "HAPUS", "UNDO")
+# Aksi yang boleh dicatat (UNDO dari Tahap 3, PINJAM_ANTREAN dari Tahap 4).
+AKSI_VALID = ("TAMBAH", "PINJAM", "KEMBALI", "HAPUS", "UNDO", "PINJAM_ANTREAN")
 
 
 # ---------------------------------------------------------------------------
@@ -139,6 +139,7 @@ def catat_riwayat(
     nilai_baru="-",
     peminjam=None,
     aksi_dibatalkan="-",
+    keterangan=None,
 ):
     """
     Mencatat satu catatan riwayat sebagai node baru di akhir linked list.
@@ -162,6 +163,8 @@ def catat_riwayat(
     }
     if peminjam is not None:
         catatan["peminjam"] = peminjam
+    if keterangan is not None:
+        catatan["keterangan"] = keterangan
     daftar_riwayat.insert_akhir(catatan)
 
     # Simpan ke berkas agar konsisten dengan persistensi Tahap 1.
@@ -227,12 +230,14 @@ def _ringkasan_aksi():
             hitung[c["aksi"]] += 1
     total = sum(hitung.values())
     print(
-        "Ringkasan: TAMBAH {} | PINJAM {} | KEMBALI {} | HAPUS {} | UNDO {} | Total {}".format(
+        "Ringkasan: TAMBAH {} | PINJAM {} | KEMBALI {} | HAPUS {} | UNDO {} | "
+        "PINJAM_ANTREAN {} | Total {}".format(
             hitung["TAMBAH"],
             hitung["PINJAM"],
             hitung["KEMBALI"],
             hitung["HAPUS"],
             hitung["UNDO"],
+            hitung["PINJAM_ANTREAN"],
             total,
         )
     )
@@ -314,6 +319,22 @@ def catat_transaksi(kode_buku, judul, aksi, peminjam="Umum"):
     else:
         nilai_lama, nilai_baru = "-", "-"
     return catat_riwayat(aksi, kode_buku, judul, nilai_lama, nilai_baru, peminjam=peminjam)
+
+
+def catat_pinjam_antrean(kode_buku, judul, nama_pemesan):
+    """
+    Mencatat aksi PINJAM_ANTREAN (Tahap 4 / Q5): buku dipinjamkan kepada
+    pemesan terdepan dari antrean. Nilai berubah Tersedia -> Dipinjam.
+    Nama pemesan disimpan sebagai atribut tambahan 'keterangan'.
+    """
+    return catat_riwayat(
+        "PINJAM_ANTREAN",
+        kode_buku,
+        judul,
+        "Tersedia",
+        "Dipinjam",
+        keterangan=nama_pemesan,
+    )
 
 
 def bersihkan_riwayat():

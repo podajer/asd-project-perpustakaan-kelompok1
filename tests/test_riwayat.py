@@ -23,6 +23,7 @@ from models.buku import STATUS_DIPINJAM, STATUS_TERSEDIA
 from services.riwayat import (
     Node,
     bersihkan_riwayat,
+    catat_pinjam_antrean,
     catat_riwayat,
     catat_transaksi,
     daftar_riwayat,
@@ -147,8 +148,30 @@ class TestTampilkanR2R3R4(unittest.TestCase):
         out = self._tangkap(tampilkan_riwayat)
         self.assertIn("RIWAYAT PERPUSTAKAAN", out)
         self.assertIn(
-            "Ringkasan: TAMBAH 1 | PINJAM 2 | KEMBALI 1 | HAPUS 0 | UNDO 0 | Total 4", out
+            "Ringkasan: TAMBAH 1 | PINJAM 2 | KEMBALI 1 | HAPUS 0 | UNDO 0 | "
+            "PINJAM_ANTREAN 0 | Total 4",
+            out,
         )
+
+    def test_pinjam_antrean_tercatat_dan_tampil_di_r2_r3_r4(self):
+        catat_pinjam_antrean("BK001", "Algoritma Dasar", "Rina")
+        catatan = daftar_riwayat[daftar_riwayat.ukuran - 1]
+        self.assertEqual(catatan["aksi"], "PINJAM_ANTREAN")
+        self.assertEqual(catatan["nilai_lama"], "Tersedia")
+        self.assertEqual(catatan["nilai_baru"], "Dipinjam")
+        self.assertEqual(catatan["keterangan"], "Rina")
+
+        # R2: ringkasan ikut menghitung PINJAM_ANTREAN
+        out = self._tangkap(tampilkan_riwayat)
+        self.assertIn("PINJAM_ANTREAN 1 | Total 5", out)
+
+        # R3: catatan PINJAM_ANTREAN muncul pada riwayat buku yang sama
+        out = self._tangkap(tampilkan_riwayat_buku, "BK001")
+        self.assertIn("PINJAM_ANTREAN", out)
+
+        # R4: catatan PINJAM_ANTREAN muncul pada N terbaru
+        out = self._tangkap(tampilkan_riwayat_terbaru, 2)
+        self.assertIn("PINJAM_ANTREAN", out)
 
     def test_r2_kosong(self):
         bersihkan_riwayat()
