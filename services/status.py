@@ -47,19 +47,37 @@ def ubah_status(buku, peminjam="Umum"):
     return status_lama, status_baru
 
 
-def update_status_buku():
+def update_status_buku(jumlah_pemesan=None):
     """
     Tampilan terminal Fitur 4. Arah perubahan ditentukan otomatis dari status saat ini.
     Sebelum diubah, ditampilkan info buku dan diminta konfirmasi (y/n).
+
+    Tahap 4 (Q2): jumlah pemesan diambil dari modul antrean saat parameter
+    tidak dikirim (integrasi Tahap 4), sehingga F4 dan F6 memakai fungsi bantu
+    Q1 yang sama tanpa import melingkar.
     """
     print("\n=== UPDATE STATUS BUKU ===")
     buku = ambil_buku(input("Masukkan kode buku: "))
+
+    if jumlah_pemesan is None:
+        from services.antrean import jumlah_pemesan as hitung_antrean
+
+        jumlah_pemesan = hitung_antrean(buku["kode_buku"])
+
+    status_tujuan = STATUS_DIPINJAM if buku["status"] == STATUS_TERSEDIA else STATUS_TERSEDIA
+
+    # Pemeriksaan antrean (Q2): sebelum konfirmasi y/n ditampilkan.
+    if status_tujuan == STATUS_DIPINJAM and jumlah_pemesan > 0:
+        print(
+            "Buku '{}' tidak dapat dipinjam langsung karena memiliki {} pemesan "
+            "di antrean. Gunakan menu Layani pemesan.".format(buku["judul"], jumlah_pemesan)
+        )
+        return
 
     print("Judul          : {}".format(buku["judul"]))
     print("Pengarang      : {}".format(buku["pengarang"]))
     print("Status saat ini: {}".format(buku["status"]))
 
-    status_tujuan = STATUS_DIPINJAM if buku["status"] == STATUS_TERSEDIA else STATUS_TERSEDIA
     if not konfirmasi_ya_tidak("Ubah status menjadi {}?".format(status_tujuan)):
         print("Perubahan status dibatalkan.")
         return
@@ -77,3 +95,9 @@ def update_status_buku():
             buku["judul"], kata_kerja, status_lama, status_baru
         )
     )
+    # Pesan tambahan Q2: pengembalian buku yang punya pemesan.
+    if status_baru == STATUS_TERSEDIA and jumlah_pemesan > 0:
+        print(
+            "Buku '{}' memiliki {} pemesan di antrean. "
+            "Gunakan menu Layani pemesan.".format(buku["judul"], jumlah_pemesan)
+        )
