@@ -63,9 +63,6 @@ def tampilkan_menu():
     print("22. Pesan Buku (Q3)")
     print("23. Layani Pemesan (Q4)")
     print("24. Lihat Antrean Pemesanan (Q6)")
-    print("22. Pesan Buku (Q3)")
-    print("23. Layani Pemesan (Q4)")
-    print("24. Lihat Antrean Pemesanan (Q6)")
     print("0. Keluar")
     print("----------------------------------------")
 
@@ -115,7 +112,7 @@ def main():
 
             fitur = MENU_FITUR.get(pilihan)
             if fitur is None:
-                print("Pilihan tidak valid. Masukkan angka 0 sampai 21.")
+                print("Pilihan tidak valid. Masukkan angka 0 sampai 24.")
                 continue
 
             try:
