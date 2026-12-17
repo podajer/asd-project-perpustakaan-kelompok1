@@ -59,10 +59,27 @@ def hapus_dari_koleksi(buku):
     )
 
 
-def hapus_buku():
-    """Tampilan terminal Fitur 6: cek -> tampilkan detail -> konfirmasi (y/n) -> hapus."""
+def hapus_buku(jumlah_pemesan=0):
+    """
+    Tampilan terminal Fitur 6: cek -> tampilkan detail -> konfirmasi (y/n) -> hapus.
+
+    Tahap 4 (Q2): jumlah pemesan antrean dikirim sebagai parameter dari luar
+    (dari fungsi bantu modul antrean) sehingga tidak ada import melingkar.
+    Buku yang masih punya pemesan tidak boleh dihapus; pemeriksaan dilakukan
+    sebelum konfirmasi y/n ditampilkan, sama seperti pengecekan status Dipinjam.
+    """
     print("\n=== HAPUS BUKU ===")
     buku = ambil_buku_untuk_dihapus(input("Masukkan kode buku yang akan dihapus: "))
+
+    # Pemeriksaan antrean (Q2): sebelum detail dan konfirmasi ditampilkan.
+    if jumlah_pemesan > 0:
+        print(
+            "Buku '{}' tidak dapat dihapus karena masih memiliki {} pemesan "
+            "di antrean. Layani atau keluarkan pemesan terlebih dahulu.".format(
+                buku["judul"], jumlah_pemesan
+            )
+        )
+        return
 
     print("Judul     : {}".format(buku["judul"]))
     print("Pengarang : {}".format(buku["pengarang"]))
